@@ -1,67 +1,52 @@
-import { type Contact, type InsertContact } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { type Contact, type InsertContact, contacts } from "@shared/schema";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
   getAllContacts(): Promise<Contact[]>;
-  getContact(id: string): Promise<Contact | undefined>;
+  getContact(id: number): Promise<Contact | undefined>;
   createContact(contact: InsertContact): Promise<Contact>;
-  updateContact(id: string, contact: InsertContact): Promise<Contact | undefined>;
-  deleteContact(id: string): Promise<boolean>;
+  updateContact(id: number, contact: InsertContact): Promise<Contact | undefined>;
+  deleteContact(id: number): Promise<boolean>;
 }
 
-export class MemStorage implements IStorage {
-  private contacts: Map<string, Contact>;
-
-  constructor() {
-    this.contacts = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async getAllContacts(): Promise<Contact[]> {
-    return Array.from(this.contacts.values());
+    return await db.select().from(contacts);
   }
 
-  async getContact(id: string): Promise<Contact | undefined> {
-    return this.contacts.get(id);
+  async getContact(id: number): Promise<Contact | undefined> {
+    const [contact] = await db.select().from(contacts).where(eq(contacts.id, id));
+    return contact || undefined;
   }
 
   async createContact(insertContact: InsertContact): Promise<Contact> {
-    const id = randomUUID();
-    const contact: Contact = {
-      id,
-      name: insertContact.name,
-      email: insertContact.email || null,
-      phone: insertContact.phone || null,
-      company: insertContact.company || null,
-      notes: insertContact.notes || null,
-    };
-    this.contacts.set(id, contact);
+    const [contact] = await db
+      .insert(contacts)
+      .values(insertContact)
+      .returning();
     return contact;
   }
 
   async updateContact(
-    id: string,
+    id: number,
     insertContact: InsertContact
   ): Promise<Contact | undefined> {
-    const existing = this.contacts.get(id);
-    if (!existing) {
-      return undefined;
-    }
-
-    const updated: Contact = {
-      id,
-      name: insertContact.name,
-      email: insertContact.email || null,
-      phone: insertContact.phone || null,
-      company: insertContact.company || null,
-      notes: insertContact.notes || null,
-    };
-    this.contacts.set(id, updated);
-    return updated;
+    const [updated] = await db
+      .update(contacts)
+      .set(insertContact)
+      .where(eq(contacts.id, id))
+      .returning();
+    return updated || undefined;
   }
 
-  async deleteContact(id: string): Promise<boolean> {
-    return this.contacts.delete(id);
+  async deleteContact(id: number): Promise<boolean> {
+    const result = await db
+      .delete(contacts)
+      .where(eq(contacts.id, id))
+      .returning();
+    return result.length > 0;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

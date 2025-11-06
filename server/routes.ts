@@ -15,7 +15,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/contacts/:id", async (req, res) => {
     try {
-      const contact = await storage.getContact(req.params.id);
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid contact ID" });
+      }
+      const contact = await storage.getContact(id);
       if (!contact) {
         return res.status(404).json({ error: "Contact not found" });
       }
@@ -40,8 +44,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/contacts/:id", async (req, res) => {
     try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid contact ID" });
+      }
       const validatedData = insertContactSchema.parse(req.body);
-      const contact = await storage.updateContact(req.params.id, validatedData);
+      const contact = await storage.updateContact(id, validatedData);
       if (!contact) {
         return res.status(404).json({ error: "Contact not found" });
       }
@@ -56,7 +64,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/contacts/:id", async (req, res) => {
     try {
-      const success = await storage.deleteContact(req.params.id);
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid contact ID" });
+      }
+      const success = await storage.deleteContact(id);
       if (!success) {
         return res.status(404).json({ error: "Contact not found" });
       }

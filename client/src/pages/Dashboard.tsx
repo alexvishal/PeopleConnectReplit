@@ -48,7 +48,7 @@ export default function Dashboard() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: InsertContact }) => {
+    mutationFn: async ({ id, data }: { id: number; data: InsertContact }) => {
       return await apiRequest("PATCH", `/api/contacts/${id}`, data);
     },
     onSuccess: () => {
@@ -70,7 +70,7 @@ export default function Dashboard() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async (id: number) => {
       return await apiRequest("DELETE", `/api/contacts/${id}`, undefined);
     },
     onSuccess: () => {
