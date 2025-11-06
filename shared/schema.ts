@@ -9,6 +9,7 @@ export const contacts = pgTable("contacts", {
   phone: text("phone"),
   company: text("company"),
   notes: text("notes"),
+  tags: text("tags").array().default([]),
 });
 
 export const insertContactSchema = createInsertSchema(contacts).omit({
@@ -19,6 +20,7 @@ export const insertContactSchema = createInsertSchema(contacts).omit({
   phone: z.string().optional(),
   company: z.string().optional(),
   notes: z.string().optional(),
+  tags: z.array(z.string()).optional(),
 });
 
 export type InsertContact = z.infer<typeof insertContactSchema>;

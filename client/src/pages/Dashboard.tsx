@@ -7,14 +7,16 @@ import { ContactFormDialog } from "@/components/ContactFormDialog";
 import { DeleteConfirmDialog } from "@/components/DeleteConfirmDialog";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Search, Grid3x3, TableProperties, UserPlus } from "lucide-react";
+import { Plus, Search, Grid3x3, TableProperties, UserPlus, X } from "lucide-react";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Dashboard() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
   const [formOpen, setFormOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -91,18 +93,37 @@ export default function Dashboard() {
     },
   });
 
-  const filteredContacts = useMemo(() => {
-    if (!searchQuery.trim()) return contacts;
+  const allTags = useMemo(() => {
+    const tagSet = new Set<string>();
+    contacts.forEach((contact) => {
+      contact.tags?.forEach((tag) => tagSet.add(tag));
+    });
+    return Array.from(tagSet).sort();
+  }, [contacts]);
 
-    const query = searchQuery.toLowerCase();
-    return contacts.filter(
-      (contact) =>
-        contact.name.toLowerCase().includes(query) ||
-        contact.email?.toLowerCase().includes(query) ||
-        contact.phone?.toLowerCase().includes(query) ||
-        contact.company?.toLowerCase().includes(query)
-    );
-  }, [contacts, searchQuery]);
+  const filteredContacts = useMemo(() => {
+    let filtered = contacts;
+
+    if (selectedTag) {
+      filtered = filtered.filter((contact) => 
+        contact.tags?.includes(selectedTag)
+      );
+    }
+
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(
+        (contact) =>
+          contact.name.toLowerCase().includes(query) ||
+          contact.email?.toLowerCase().includes(query) ||
+          contact.phone?.toLowerCase().includes(query) ||
+          contact.company?.toLowerCase().includes(query) ||
+          contact.tags?.some((tag) => tag.toLowerCase().includes(query))
+      );
+    }
+
+    return filtered;
+  }, [contacts, searchQuery, selectedTag]);
 
   const handleAddContact = () => {
     setEditingContact(null);
@@ -163,6 +184,39 @@ export default function Dashboard() {
       </header>
 
       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {allTags.length > 0 && (
+          <div className="mb-6">
+            <h2 className="text-sm font-semibold text-foreground mb-3">Filter by Tag</h2>
+            <div className="flex flex-wrap gap-2">
+              {allTags.map((tag) => (
+                <Badge
+                  key={tag}
+                  variant={selectedTag === tag ? "default" : "outline"}
+                  className="cursor-pointer hover-elevate"
+                  onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
+                  data-testid={`filter-tag-${tag}`}
+                >
+                  {tag}
+                  {selectedTag === tag && (
+                    <X className="ml-1 h-3 w-3" />
+                  )}
+                </Badge>
+              ))}
+              {selectedTag && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSelectedTag(null)}
+                  className="h-7"
+                  data-testid="button-clear-tag-filter"
+                >
+                  Clear Filter
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+
         <div className="mb-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
           <div className="relative w-full sm:w-96">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />

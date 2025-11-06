@@ -20,6 +20,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { TagInput } from "@/components/TagInput";
 
 interface ContactFormDialogProps {
   open: boolean;
@@ -44,6 +45,7 @@ export function ContactFormDialog({
       phone: "",
       company: "",
       notes: "",
+      tags: [],
     },
   });
 
@@ -55,6 +57,7 @@ export function ContactFormDialog({
         phone: contact.phone || "",
         company: contact.company || "",
         notes: contact.notes || "",
+        tags: contact.tags || [],
       });
     } else {
       form.reset({
@@ -63,6 +66,7 @@ export function ContactFormDialog({
         phone: "",
         company: "",
         notes: "",
+        tags: [],
       });
     }
   }, [contact, form]);
@@ -79,6 +83,7 @@ export function ContactFormDialog({
         phone: "",
         company: "",
         notes: "",
+        tags: [],
       });
     }
     onOpenChange(newOpen);
@@ -189,6 +194,23 @@ export function ContactFormDialog({
                         className="min-h-24 resize-none"
                         {...field}
                         data-testid="input-notes"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="tags"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tags</FormLabel>
+                    <FormControl>
+                      <TagInput
+                        tags={field.value || []}
+                        onChange={field.onChange}
                       />
                     </FormControl>
                     <FormMessage />

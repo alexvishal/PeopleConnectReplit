@@ -1,5 +1,6 @@
 import { Contact } from "@shared/schema";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Pencil, Trash2 } from "lucide-react";
 
@@ -27,6 +28,9 @@ export function ContactTable({ contacts, onEdit, onDelete }: ContactTableProps) 
               </th>
               <th className="text-left text-sm font-semibold text-foreground px-4 py-3 hidden sm:table-cell">
                 Company
+              </th>
+              <th className="text-left text-sm font-semibold text-foreground px-4 py-3 hidden xl:table-cell">
+                Tags
               </th>
               <th className="text-right text-sm font-semibold text-foreground px-4 py-3">
                 Actions
@@ -74,6 +78,24 @@ export function ContactTable({ contacts, onEdit, onDelete }: ContactTableProps) 
                     <span className="text-sm text-muted-foreground" data-testid={`text-company-${contact.id}`}>
                       {contact.company || "-"}
                     </span>
+                  </td>
+                  <td className="px-4 py-3 hidden xl:table-cell">
+                    {contact.tags && contact.tags.length > 0 ? (
+                      <div className="flex flex-wrap gap-1" data-testid={`tags-${contact.id}`}>
+                        {contact.tags.slice(0, 3).map((tag) => (
+                          <Badge key={tag} variant="secondary" className="text-xs">
+                            {tag}
+                          </Badge>
+                        ))}
+                        {contact.tags.length > 3 && (
+                          <Badge variant="secondary" className="text-xs">
+                            +{contact.tags.length - 3}
+                          </Badge>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="text-sm text-muted-foreground">-</span>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">

@@ -1,6 +1,7 @@
 import { Contact } from "@shared/schema";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Mail, Phone, Building2, Pencil, Trash2 } from "lucide-react";
 
@@ -80,6 +81,16 @@ export function ContactCard({ contact, onEdit, onDelete }: ContactCardProps) {
             <p className="text-sm text-muted-foreground mt-2 line-clamp-2" data-testid={`text-notes-${contact.id}`}>
               {contact.notes}
             </p>
+          )}
+          
+          {contact.tags && contact.tags.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 mt-3" data-testid={`tags-${contact.id}`}>
+              {contact.tags.map((tag) => (
+                <Badge key={tag} variant="secondary" className="text-xs">
+                  {tag}
+                </Badge>
+              ))}
+            </div>
           )}
         </div>
       </div>
