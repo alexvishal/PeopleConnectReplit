@@ -3,7 +3,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Mail, Phone, Building2, Pencil, Trash2 } from "lucide-react";
+import { Mail, Phone, Building2, Pencil, Trash2, Eye } from "lucide-react";
+import { useLocation } from "wouter";
 
 interface ContactCardProps {
   contact: Contact;
@@ -12,6 +13,8 @@ interface ContactCardProps {
 }
 
 export function ContactCard({ contact, onEdit, onDelete }: ContactCardProps) {
+  const [, navigate] = useLocation();
+  
   const initials = contact.name
     .split(" ")
     .map((n) => n[0])
@@ -19,8 +22,21 @@ export function ContactCard({ contact, onEdit, onDelete }: ContactCardProps) {
     .toUpperCase()
     .slice(0, 2);
 
+  const handleCardClick = () => {
+    navigate(`/contacts/${contact.id}`);
+  };
+
+  const handleButtonClick = (e: React.MouseEvent, action: () => void) => {
+    e.stopPropagation();
+    action();
+  };
+
   return (
-    <Card className="p-4 hover-elevate" data-testid={`card-contact-${contact.id}`}>
+    <Card 
+      className="p-4 hover-elevate cursor-pointer" 
+      data-testid={`card-contact-${contact.id}`}
+      onClick={handleCardClick}
+    >
       <div className="flex items-start gap-4">
         <Avatar className="h-12 w-12">
           <AvatarFallback className="bg-primary/10 text-primary font-semibold">
@@ -46,7 +62,7 @@ export function ContactCard({ contact, onEdit, onDelete }: ContactCardProps) {
               <Button
                 size="icon"
                 variant="ghost"
-                onClick={() => onEdit(contact)}
+                onClick={(e) => handleButtonClick(e, () => onEdit(contact))}
                 data-testid={`button-edit-${contact.id}`}
               >
                 <Pencil className="h-4 w-4" />
@@ -54,7 +70,7 @@ export function ContactCard({ contact, onEdit, onDelete }: ContactCardProps) {
               <Button
                 size="icon"
                 variant="ghost"
-                onClick={() => onDelete(contact)}
+                onClick={(e) => handleButtonClick(e, () => onDelete(contact))}
                 data-testid={`button-delete-${contact.id}`}
               >
                 <Trash2 className="h-4 w-4" />

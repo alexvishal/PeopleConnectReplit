@@ -1,4 +1,4 @@
-import { pgTable, text, serial } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -12,6 +12,14 @@ export const contacts = pgTable("contacts", {
   tags: text("tags").array().default([]),
 });
 
+export const activities = pgTable("activities", {
+  id: serial("id").primaryKey(),
+  contactId: integer("contact_id").notNull().references(() => contacts.id, { onDelete: "cascade" }),
+  type: text("type").notNull(),
+  description: text("description").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const insertContactSchema = createInsertSchema(contacts).omit({
   id: true,
 }).extend({
@@ -23,5 +31,16 @@ export const insertContactSchema = createInsertSchema(contacts).omit({
   tags: z.array(z.string()).optional(),
 });
 
+export const insertActivitySchema = createInsertSchema(activities).omit({
+  id: true,
+  createdAt: true,
+}).extend({
+  contactId: z.number(),
+  type: z.enum(["call", "email", "meeting", "note"]),
+  description: z.string().min(1, "Description is required"),
+});
+
 export type InsertContact = z.infer<typeof insertContactSchema>;
 export type Contact = typeof contacts.$inferSelect;
+export type InsertActivity = z.infer<typeof insertActivitySchema>;
+export type Activity = typeof activities.$inferSelect;

@@ -1,6 +1,6 @@
-import { type Contact, type InsertContact, contacts } from "@shared/schema";
+import { type Contact, type InsertContact, type Activity, type InsertActivity, contacts, activities } from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
   getAllContacts(): Promise<Contact[]>;
@@ -8,6 +8,9 @@ export interface IStorage {
   createContact(contact: InsertContact): Promise<Contact>;
   updateContact(id: number, contact: InsertContact): Promise<Contact | undefined>;
   deleteContact(id: number): Promise<boolean>;
+  
+  getActivities(contactId: number): Promise<Activity[]>;
+  createActivity(activity: InsertActivity): Promise<Activity>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -46,6 +49,22 @@ export class DatabaseStorage implements IStorage {
       .where(eq(contacts.id, id))
       .returning();
     return result.length > 0;
+  }
+
+  async getActivities(contactId: number): Promise<Activity[]> {
+    return await db
+      .select()
+      .from(activities)
+      .where(eq(activities.contactId, contactId))
+      .orderBy(desc(activities.createdAt));
+  }
+
+  async createActivity(insertActivity: InsertActivity): Promise<Activity> {
+    const [activity] = await db
+      .insert(activities)
+      .values(insertActivity)
+      .returning();
+    return activity;
   }
 }
 
