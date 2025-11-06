@@ -4,7 +4,7 @@ import { Contact, Activity, InsertActivity } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Mail, Phone, Building2, Plus, Calendar, MessageCircle, PhoneCall, Users } from "lucide-react";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -105,6 +105,7 @@ export default function ContactDetail() {
         <Card className="p-6">
           <div className="flex items-start gap-4 flex-wrap">
             <Avatar className="h-20 w-20">
+              {contact.photoUrl && <AvatarImage src={contact.photoUrl} alt={contact.name} />}
               <AvatarFallback className="text-2xl bg-primary/10 text-primary">
                 {initials}
               </AvatarFallback>

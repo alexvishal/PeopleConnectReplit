@@ -2,7 +2,7 @@ import { Contact } from "@shared/schema";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Mail, Phone, Building2, Pencil, Trash2, Eye } from "lucide-react";
 import { useLocation } from "wouter";
 
@@ -39,6 +39,7 @@ export function ContactCard({ contact, onEdit, onDelete }: ContactCardProps) {
     >
       <div className="flex items-start gap-4">
         <Avatar className="h-12 w-12">
+          {contact.photoUrl && <AvatarImage src={contact.photoUrl} alt={contact.name} />}
           <AvatarFallback className="bg-primary/10 text-primary font-semibold">
             {initials}
           </AvatarFallback>

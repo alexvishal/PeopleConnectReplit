@@ -1,7 +1,7 @@
 import { Contact } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Pencil, Trash2 } from "lucide-react";
 
 interface ContactTableProps {
@@ -55,6 +55,7 @@ export function ContactTable({ contacts, onEdit, onDelete }: ContactTableProps) 
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       <Avatar className="h-9 w-9 shrink-0">
+                        {contact.photoUrl && <AvatarImage src={contact.photoUrl} alt={contact.name} />}
                         <AvatarFallback className="bg-primary/10 text-primary font-medium text-sm">
                           {initials}
                         </AvatarFallback>

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertContactSchema, type Contact, type InsertContact } from "@shared/schema";
@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { TagInput } from "@/components/TagInput";
+import { PhotoUpload } from "@/components/PhotoUpload";
 
 interface ContactFormDialogProps {
   open: boolean;
@@ -37,6 +38,8 @@ export function ContactFormDialog({
   onSubmit,
   isLoading,
 }: ContactFormDialogProps) {
+  const [currentName, setCurrentName] = useState("");
+  
   const form = useForm<InsertContact>({
     resolver: zodResolver(insertContactSchema),
     defaultValues: {
@@ -46,6 +49,7 @@ export function ContactFormDialog({
       company: "",
       notes: "",
       tags: [],
+      photoUrl: undefined,
     },
   });
 
@@ -58,7 +62,9 @@ export function ContactFormDialog({
         company: contact.company || "",
         notes: contact.notes || "",
         tags: contact.tags || [],
+        photoUrl: contact.photoUrl || undefined,
       });
+      setCurrentName(contact.name || "");
     } else {
       form.reset({
         name: "",
@@ -67,9 +73,20 @@ export function ContactFormDialog({
         company: "",
         notes: "",
         tags: [],
+        photoUrl: undefined,
       });
+      setCurrentName("");
     }
   }, [contact, form]);
+
+  useEffect(() => {
+    const subscription = form.watch((value) => {
+      if (value.name) {
+        setCurrentName(value.name);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [form]);
 
   const handleSubmit = (data: InsertContact) => {
     onSubmit(data);
@@ -84,7 +101,9 @@ export function ContactFormDialog({
         company: "",
         notes: "",
         tags: [],
+        photoUrl: undefined,
       });
+      setCurrentName("");
     }
     onOpenChange(newOpen);
   };
@@ -105,6 +124,24 @@ export function ContactFormDialog({
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6 mt-4">
+            <FormField
+              control={form.control}
+              name="photoUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Photo</FormLabel>
+                  <FormControl>
+                    <PhotoUpload
+                      photoUrl={field.value}
+                      name={currentName || "Contact"}
+                      onChange={field.onChange}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             <div className="space-y-4">
               <FormField
                 control={form.control}

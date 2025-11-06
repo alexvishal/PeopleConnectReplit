@@ -10,6 +10,7 @@ export const contacts = pgTable("contacts", {
   company: text("company"),
   notes: text("notes"),
   tags: text("tags").array().default([]),
+  photoUrl: text("photo_url"),
 });
 
 export const activities = pgTable("activities", {
@@ -29,6 +30,7 @@ export const insertContactSchema = createInsertSchema(contacts).omit({
   company: z.string().optional(),
   notes: z.string().optional(),
   tags: z.array(z.string()).optional(),
+  photoUrl: z.string().optional(),
 });
 
 export const insertActivitySchema = createInsertSchema(activities).omit({
