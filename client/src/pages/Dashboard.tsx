@@ -6,6 +6,7 @@ import { ContactTable } from "@/components/ContactTable";
 import { ContactFormDialog } from "@/components/ContactFormDialog";
 import { DeleteConfirmDialog } from "@/components/DeleteConfirmDialog";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ExportMenu } from "@/components/ExportMenu";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -169,6 +170,7 @@ export default function Dashboard() {
             </div>
 
             <div className="flex items-center gap-2">
+              <ExportMenu contacts={contacts} />
               <ThemeToggle />
               <Button
                 onClick={handleAddContact}
