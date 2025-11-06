@@ -26,7 +26,14 @@ export class MemStorage implements IStorage {
 
   async createContact(insertContact: InsertContact): Promise<Contact> {
     const id = randomUUID();
-    const contact: Contact = { ...insertContact, id };
+    const contact: Contact = {
+      id,
+      name: insertContact.name,
+      email: insertContact.email || null,
+      phone: insertContact.phone || null,
+      company: insertContact.company || null,
+      notes: insertContact.notes || null,
+    };
     this.contacts.set(id, contact);
     return contact;
   }
@@ -40,7 +47,14 @@ export class MemStorage implements IStorage {
       return undefined;
     }
 
-    const updated: Contact = { ...insertContact, id };
+    const updated: Contact = {
+      id,
+      name: insertContact.name,
+      email: insertContact.email || null,
+      phone: insertContact.phone || null,
+      company: insertContact.company || null,
+      notes: insertContact.notes || null,
+    };
     this.contacts.set(id, updated);
     return updated;
   }

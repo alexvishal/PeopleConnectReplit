@@ -1,144 +1,96 @@
 # Contact Manager CRM
 
+A simple, beautiful CRM application for managing contact information about people you meet.
+
 ## Overview
 
-A simple CRM (Customer Relationship Management) application for managing contact information. The application allows users to store and organize details about people they meet, including names, emails, phone numbers, companies, and notes. Built with a modern stack featuring React, Express, and PostgreSQL, with a Linear/Notion-inspired design focused on productivity and data accessibility.
+This is a full-stack web application built with React, TypeScript, Express, and Tailwind CSS. It provides an intuitive interface for storing and organizing contact details with modern UI/UX design patterns inspired by Linear and Notion.
+
+## Features
+
+- **Contact Management**: Add, edit, and delete contacts with essential information
+- **Multiple View Modes**: Switch between card and table layouts
+- **Search & Filter**: Quickly find contacts by searching across all fields
+- **Dark Mode**: Full dark/light theme support with persistent preferences
+- **Responsive Design**: Works seamlessly on desktop, tablet, and mobile
+- **Clean UI**: Professional design with consistent spacing and typography
+
+## Project Structure
+
+### Frontend (`client/`)
+- **React + TypeScript**: Modern component-based architecture
+- **Tailwind CSS**: Utility-first styling with custom design tokens
+- **Shadcn UI**: High-quality, accessible component library
+- **Wouter**: Lightweight client-side routing
+- **TanStack Query**: Data fetching and state management
+
+### Backend (`server/`)
+- **Express.js**: RESTful API server
+- **In-Memory Storage**: Fast, simple data persistence (MemStorage)
+- **Zod Validation**: Type-safe request/response validation
+
+### Shared (`shared/`)
+- **Schema Definitions**: Shared types between frontend and backend
+- **Validation Schemas**: Consistent data validation using Drizzle-Zod
+
+## Technical Details
+
+### Data Model
+Contact schema includes:
+- `id`: Unique identifier (UUID)
+- `name`: Contact name (required)
+- `email`: Email address (optional, validated)
+- `phone`: Phone number (optional)
+- `company`: Company/organization (optional)
+- `notes`: Additional notes (optional)
+
+### API Endpoints
+- `GET /api/contacts` - Retrieve all contacts
+- `GET /api/contacts/:id` - Retrieve specific contact
+- `POST /api/contacts` - Create new contact
+- `PATCH /api/contacts/:id` - Update existing contact
+- `DELETE /api/contacts/:id` - Delete contact
+
+### Design System
+- **Color Palette**: Professional blue primary with neutral grays
+- **Typography**: Inter font family for clean, modern text
+- **Spacing**: Consistent 4px-based spacing system
+- **Components**: Follows Shadcn design patterns with hover/active states
+- **Accessibility**: Full keyboard navigation and ARIA labels
+
+## Running the Application
+
+The application runs on port 5000 with both frontend and backend served together:
+
+```bash
+npm run dev
+```
 
 ## User Preferences
 
-Preferred communication style: Simple, everyday language.
+- Theme preference: Stored in localStorage, persists across sessions
+- View mode preference: Can be toggled between cards and table layout
+- Responsive behavior: Automatically adapts to screen size
 
-## System Architecture
+## Recent Changes
 
-### Frontend Architecture
+- **2024-11-06**: Initial implementation
+  - Created complete contact management system
+  - Implemented CRUD operations with in-memory storage
+  - Built responsive UI with card and table views
+  - Added search and filter functionality
+  - Implemented dark mode with theme toggle
+  - Added form validation and error handling
+  - Comprehensive end-to-end testing completed
 
-**Framework**: React 18+ with TypeScript
-- **Build Tool**: Vite with hot module replacement
-- **Routing**: Wouter for client-side routing
-- **State Management**: TanStack Query (React Query) for server state management
-- **Form Handling**: React Hook Form with Zod validation via @hookform/resolvers
+## Future Enhancements
 
-**UI Component System**: Shadcn/ui with Radix UI primitives
-- **Styling**: Tailwind CSS with custom design tokens
-- **Theme System**: Light/dark mode support with CSS variables
-- **Design Philosophy**: Linear-inspired productivity design with Notion's data organization principles
-- **Typography**: Inter font family from Google Fonts
-
-**View Modes**: Dual display options
-- Card View: Responsive grid layout for visual browsing
-- Table View: Dense, scannable table format for quick data access
-
-### Backend Architecture
-
-**Server Framework**: Express.js with TypeScript
-- **Runtime**: Node.js with ES modules
-- **Build Process**: esbuild for production bundling
-- **Development**: tsx for TypeScript execution in development
-
-**API Design**: RESTful API structure
-- GET /api/contacts - Retrieve all contacts
-- GET /api/contacts/:id - Retrieve single contact
-- POST /api/contacts - Create new contact
-- PATCH /api/contacts/:id - Update existing contact
-- DELETE /api/contacts/:id - Delete contact
-
-**Data Validation**: Zod schemas shared between client and server
-- Centralized validation logic in shared/schema.ts
-- Type-safe data handling with TypeScript inference
-- Client-side and server-side validation consistency
-
-### Data Storage
-
-**Database**: PostgreSQL via Neon serverless driver (@neondatabase/serverless)
-
-**ORM**: Drizzle ORM
-- Schema definition in shared/schema.ts
-- Type-safe database operations
-- Schema validation with drizzle-zod integration
-- Migration management via drizzle-kit
-
-**Schema Design**: Single contacts table with fields:
-- id (UUID, primary key, auto-generated)
-- name (text, required)
-- email (text, optional, validated)
-- phone (text, optional)
-- company (text, optional)
-- notes (text, optional)
-
-**Fallback Storage**: In-memory storage implementation (MemStorage class)
-- Used when database is not configured
-- Implements same IStorage interface for consistency
-- Allows development without database setup
-
-### Authentication and Authorization
-
-Currently not implemented - the application is designed as a single-user system without authentication. All contacts are accessible to anyone with access to the application.
-
-### Design System
-
-**Color Theming**: CSS custom properties for theme variables
-- Neutral base color scheme
-- Separate color tokens for light and dark modes
-- Semantic color naming (primary, secondary, destructive, muted, accent)
-- Border and elevation system for visual hierarchy
-
-**Spacing System**: Tailwind spacing units (2, 4, 6, 8)
-- Consistent component padding and margins
-- Responsive grid gaps
-- Form field spacing
-
-**Interactive States**:
-- hover-elevate: Subtle background overlay on hover
-- active-elevate-2: Stronger overlay for active state
-- Focus rings for accessibility
-
-## External Dependencies
-
-### Core Framework Dependencies
-- **React**: UI library (react, react-dom)
-- **Express**: Backend server framework
-- **Vite**: Frontend build tool and dev server
-- **TypeScript**: Type system for JavaScript
-
-### Database and ORM
-- **@neondatabase/serverless**: PostgreSQL connection driver for Neon
-- **drizzle-orm**: TypeScript ORM for SQL databases
-- **drizzle-kit**: Schema migration and management tool
-- **drizzle-zod**: Integration between Drizzle and Zod for schema validation
-
-### UI Component Libraries
-- **@radix-ui/***: Headless UI component primitives (25+ components including dialog, dropdown, select, toast, etc.)
-- **@shadcn/ui**: Pre-built component implementations using Radix UI
-- **class-variance-authority**: Utility for managing component variants
-- **clsx & tailwind-merge**: CSS class name utilities
-- **cmdk**: Command palette component
-- **embla-carousel-react**: Carousel component
-- **lucide-react**: Icon library
-
-### State Management and Data Fetching
-- **@tanstack/react-query**: Server state management and caching
-
-### Form Management
-- **react-hook-form**: Form state management
-- **@hookform/resolvers**: Validation resolver for react-hook-form
-- **zod**: Schema validation library
-
-### Routing
-- **wouter**: Lightweight client-side routing
-
-### Utilities
-- **date-fns**: Date manipulation and formatting
-- **nanoid**: Unique ID generation
-
-### Development Tools
-- **@replit/vite-plugin-runtime-error-modal**: Runtime error overlay for Replit
-- **@replit/vite-plugin-cartographer**: Replit integration plugin
-- **@replit/vite-plugin-dev-banner**: Development environment banner
-
-### Styling
-- **Tailwind CSS**: Utility-first CSS framework
-- **PostCSS**: CSS processing tool
-- **Autoprefixer**: CSS vendor prefixing
-
-### Fonts
-- **Google Fonts (Inter)**: Primary typeface loaded via CDN
+Potential features for next phase:
+- Persistent database storage (PostgreSQL)
+- Contact categories/tags for organization
+- Activity timeline to track interactions
+- Data export functionality (CSV, JSON)
+- Contact photo/avatar upload
+- Advanced filtering sidebar
+- Keyboard shortcuts
+- Bulk operations
